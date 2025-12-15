@@ -426,6 +426,7 @@
                     <button class="quick-btn" onclick="insertSymbol('/')">÷</button>
                     <button class="quick-btn" onclick="insertSymbol('sin(')">sin</button>
                     <button class="quick-btn" onclick="insertSymbol('cos(')">cos</button>
+                    <button class="quick-btn" onclick="insertSymbol('tan(')">tan</button>
                     <button class="quick-btn" onclick="insertSymbol('ln(')">ln</button>
                     <button class="quick-btn" onclick="insertSymbol('e^')">eˣ</button>
                 </div>
@@ -453,10 +454,10 @@
                     <button class="example-chip" onclick="setExample('2*x^2 + 3*x')">2x² + 3x</button>
                     <button class="example-chip" onclick="setExample('sin(x)')">sin(x)</button>
                     <button class="example-chip" onclick="setExample('cos(x)')">cos(x)</button>
+                    <button class="example-chip" onclick="setExample('tan(x)')">tan(x)</button>
                     <button class="example-chip" onclick="setExample('e^x')">eˣ</button>
                     <button class="example-chip" onclick="setExample('ln(x)')">ln(x)</button>
                     <button class="example-chip" onclick="setExample('1/x')">1/x</button>
-                    <button class="example-chip" onclick="setExample('x^2 * sin(x)')">x²·sin(x)</button>
                 </div>
             </div>
         </div>
@@ -708,6 +709,15 @@
                 return `-${innerDeriv} * sin(${inner})`;
             }
 
+            // tan(x)
+            if (expr === 'tan(x)') return '1/cos(x)^2';
+            if (expr.startsWith('tan(') && expr.endsWith(')')) {
+                const inner = expr.slice(4, -1);
+                const innerDeriv = symbolicDerivative(inner);
+                if (innerDeriv === '1') return `1/cos(${inner})^2`;
+                return `${innerDeriv}/cos(${inner})^2`;
+            }
+
             // ln(x)
             if (expr === 'ln(x)') return '1/x';
             if (expr.startsWith('ln(') && expr.endsWith(')')) {
@@ -800,6 +810,9 @@
 
             // cos(x)
             if (expr === 'cos(x)') return 'sin(x)';
+
+            // tan(x)
+            if (expr === 'tan(x)') return '-ln|cos(x)|';
 
             // 1/x
             if (expr === '1/x') return 'ln|x|';
