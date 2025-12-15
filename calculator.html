@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微分積分電卓 | Calculus Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow:
+                0 25px 50px rgba(0, 0, 0, 0.4),
+                inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 420px;
+            width: 100%;
+        }
+
+        .mode-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .mode-tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .mode-tab.active {
+            background: linear-gradient(145deg, #3182ce, #2b6cb0);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(49, 130, 206, 0.4);
+        }
+
+        .mode-tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Basic Calculator Styles */
+        .basic-mode {
+            display: block;
+        }
+
+        .calculus-mode {
+            display: none;
+        }
+
+        .display {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: right;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .display-expression {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 16px;
+            min-height: 24px;
+            margin-bottom: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .display-result {
+            color: #ffffff;
+            font-size: 42px;
+            font-weight: 300;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .btn {
+            height: 65px;
+            border: none;
+            border-radius: 16px;
+            font-size: 22px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            border-radius: 16px;
+        }
+
+        .btn-number {
+            background: linear-gradient(145deg, #3a3a4a, #2d2d3d);
+            color: #ffffff;
+            box-shadow:
+                0 4px 15px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-number:hover {
+            background: linear-gradient(145deg, #4a4a5a, #3d3d4d);
+            transform: translateY(-2px);
+        }
+
+        .btn-number:active {
+            transform: translateY(0);
+        }
+
+        .btn-operator {
+            background: linear-gradient(145deg, #4a5568, #3d4555);
+            color: #63b3ed;
+            box-shadow:
+                0 4px 15px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-operator:hover {
+            background: linear-gradient(145deg, #5a6578, #4d5565);
+            transform: translateY(-2px);
+        }
+
+        .btn-function {
+            background: linear-gradient(145deg, #553c5e, #443050);
+            color: #d6bcfa;
+            box-shadow:
+                0 4px 15px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-function:hover {
+            background: linear-gradient(145deg, #654c6e, #544060);
+            transform: translateY(-2px);
+        }
+
+        .btn-equals {
+            background: linear-gradient(145deg, #3182ce, #2b6cb0);
+            color: #ffffff;
+            box-shadow:
+                0 4px 15px rgba(49, 130, 206, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-equals:hover {
+            background: linear-gradient(145deg, #4299e1, #3182ce);
+            transform: translateY(-2px);
+        }
+
+        .btn-clear {
+            background: linear-gradient(145deg, #e53e3e, #c53030);
+            color: #ffffff;
+            box-shadow:
+                0 4px 15px rgba(229, 62, 62, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-clear:hover {
+            background: linear-gradient(145deg, #fc5858, #e53e3e);
+            transform: translateY(-2px);
+        }
+
+        .btn-zero {
+            grid-column: span 2;
+        }
+
+        /* Calculus Mode Styles */
+        .calculus-input-section {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .formula-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            color: #ffffff;
+            font-size: 20px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .formula-input:focus {
+            border-color: #3182ce;
+            box-shadow: 0 0 20px rgba(49, 130, 206, 0.3);
+        }
+
+        .formula-input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .calculus-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn-calculus {
+            height: 60px;
+            border: none;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-derivative {
+            background: linear-gradient(145deg, #ed8936, #dd6b20);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(237, 137, 54, 0.4);
+        }
+
+        .btn-derivative:hover {
+            background: linear-gradient(145deg, #f6ad55, #ed8936);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(237, 137, 54, 0.5);
+        }
+
+        .btn-integral {
+            background: linear-gradient(145deg, #38a169, #2f855a);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(56, 161, 105, 0.4);
+        }
+
+        .btn-integral:hover {
+            background: linear-gradient(145deg, #48bb78, #38a169);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(56, 161, 105, 0.5);
+        }
+
+        .result-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .result-label {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .result-formula {
+            color: #ffffff;
+            font-size: 28px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            word-break: break-all;
+            min-height: 40px;
+        }
+
+        .examples-section {
+            margin-top: 20px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .examples-title {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .example-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .example-chip {
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .example-chip:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+        }
+
+        .quick-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .quick-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            border-radius: 10px;
+            color: rgba(255, 255, 255, 0.8);
+            padding: 10px;
+            font-size: 16px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quick-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+        }
+
+        .error-message {
+            color: #fc8181;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="calculator">
+        <div class="mode-tabs">
+            <button class="mode-tab active" onclick="switchMode('basic')">基本計算</button>
+            <button class="mode-tab" onclick="switchMode('calculus')">微分積分</button>
+        </div>
+
+        <!-- Basic Calculator Mode -->
+        <div class="basic-mode" id="basicMode">
+            <div class="display">
+                <div class="display-expression" id="expression"></div>
+                <div class="display-result" id="result">0</div>
+            </div>
+            <div class="buttons">
+                <button class="btn btn-clear" onclick="clearAll()">C</button>
+                <button class="btn btn-function" onclick="toggleSign()">±</button>
+                <button class="btn btn-function" onclick="percentage()">%</button>
+                <button class="btn btn-operator" onclick="appendOperator('/')">÷</button>
+
+                <button class="btn btn-number" onclick="appendNumber('7')">7</button>
+                <button class="btn btn-number" onclick="appendNumber('8')">8</button>
+                <button class="btn btn-number" onclick="appendNumber('9')">9</button>
+                <button class="btn btn-operator" onclick="appendOperator('*')">×</button>
+
+                <button class="btn btn-number" onclick="appendNumber('4')">4</button>
+                <button class="btn btn-number" onclick="appendNumber('5')">5</button>
+                <button class="btn btn-number" onclick="appendNumber('6')">6</button>
+                <button class="btn btn-operator" onclick="appendOperator('-')">−</button>
+
+                <button class="btn btn-number" onclick="appendNumber('1')">1</button>
+                <button class="btn btn-number" onclick="appendNumber('2')">2</button>
+                <button class="btn btn-number" onclick="appendNumber('3')">3</button>
+                <button class="btn btn-operator" onclick="appendOperator('+')">+</button>
+
+                <button class="btn btn-number btn-zero" onclick="appendNumber('0')">0</button>
+                <button class="btn btn-number" onclick="appendDecimal()">.</button>
+                <button class="btn btn-equals" onclick="calculate()">=</button>
+            </div>
+        </div>
+
+        <!-- Calculus Mode -->
+        <div class="calculus-mode" id="calculusMode">
+            <div class="calculus-input-section">
+                <label class="input-label">数式を入力 (変数: x)</label>
+                <input type="text" class="formula-input" id="formulaInput" placeholder="例: x^3 + 2*x^2 - 5*x + 3">
+
+                <div class="quick-buttons">
+                    <button class="quick-btn" onclick="insertSymbol('x')">x</button>
+                    <button class="quick-btn" onclick="insertSymbol('^')">^</button>
+                    <button class="quick-btn" onclick="insertSymbol('*')">×</button>
+                    <button class="quick-btn" onclick="insertSymbol('/')">÷</button>
+                    <button class="quick-btn" onclick="insertSymbol('sin(')">sin</button>
+                    <button class="quick-btn" onclick="insertSymbol('cos(')">cos</button>
+                    <button class="quick-btn" onclick="insertSymbol('ln(')">ln</button>
+                    <button class="quick-btn" onclick="insertSymbol('e^')">eˣ</button>
+                </div>
+            </div>
+
+            <div class="calculus-buttons">
+                <button class="btn-calculus btn-derivative" onclick="differentiate()">
+                    <span>d/dx</span> 微分
+                </button>
+                <button class="btn-calculus btn-integral" onclick="integrate()">
+                    <span>∫</span> 積分
+                </button>
+            </div>
+
+            <div class="result-section">
+                <div class="result-label" id="resultLabel">結果</div>
+                <div class="result-formula" id="calculusResult">-</div>
+                <div class="error-message" id="errorMessage"></div>
+            </div>
+
+            <div class="examples-section">
+                <div class="examples-title">📝 サンプル数式をクリック:</div>
+                <div class="example-list">
+                    <button class="example-chip" onclick="setExample('x^3')">x³</button>
+                    <button class="example-chip" onclick="setExample('2*x^2 + 3*x')">2x² + 3x</button>
+                    <button class="example-chip" onclick="setExample('sin(x)')">sin(x)</button>
+                    <button class="example-chip" onclick="setExample('cos(x)')">cos(x)</button>
+                    <button class="example-chip" onclick="setExample('e^x')">eˣ</button>
+                    <button class="example-chip" onclick="setExample('ln(x)')">ln(x)</button>
+                    <button class="example-chip" onclick="setExample('1/x')">1/x</button>
+                    <button class="example-chip" onclick="setExample('x^2 * sin(x)')">x²·sin(x)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ Basic Calculator ============
+        let currentInput = '0';
+        let previousInput = '';
+        let operator = null;
+        let shouldResetInput = false;
+
+        const expressionDisplay = document.getElementById('expression');
+        const resultDisplay = document.getElementById('result');
+
+        function updateDisplay() {
+            resultDisplay.textContent = formatNumber(currentInput);
+            if (previousInput && operator) {
+                const opSymbol = getOperatorSymbol(operator);
+                expressionDisplay.textContent = `${formatNumber(previousInput)} ${opSymbol}`;
+            } else {
+                expressionDisplay.textContent = '';
+            }
+        }
+
+        function formatNumber(num) {
+            if (num === '' || num === '-') return num;
+            const parts = num.toString().split('.');
+            const integerPart = parts[0];
+            const decimalPart = parts[1];
+            const numValue = parseFloat(num);
+            if (Math.abs(numValue) >= 1e12) {
+                return numValue.toExponential(4);
+            }
+            const formattedInteger = parseInt(integerPart).toLocaleString();
+            if (decimalPart !== undefined) {
+                return formattedInteger + '.' + decimalPart;
+            }
+            return formattedInteger;
+        }
+
+        function getOperatorSymbol(op) {
+            const symbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+            return symbols[op] || op;
+        }
+
+        function appendNumber(num) {
+            if (shouldResetInput) {
+                currentInput = num;
+                shouldResetInput = false;
+            } else if (currentInput === '0' && num !== '0') {
+                currentInput = num;
+            } else if (currentInput !== '0' || num !== '0') {
+                if (currentInput.replace(/[-.]/g, '').length < 12) {
+                    currentInput += num;
+                }
+            }
+            updateDisplay();
+        }
+
+        function appendDecimal() {
+            if (shouldResetInput) {
+                currentInput = '0.';
+                shouldResetInput = false;
+            } else if (!currentInput.includes('.')) {
+                currentInput += '.';
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (operator && !shouldResetInput) calculate();
+            previousInput = currentInput;
+            operator = op;
+            shouldResetInput = true;
+            updateDisplay();
+        }
+
+        function calculate() {
+            if (!operator || !previousInput) return;
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+            let result;
+            switch (operator) {
+                case '+': result = prev + current; break;
+                case '-': result = prev - current; break;
+                case '*': result = prev * current; break;
+                case '/': result = current === 0 ? 'エラー' : prev / current; break;
+                default: return;
+            }
+            if (typeof result === 'number') {
+                result = Math.round(result * 1e10) / 1e10;
+                currentInput = result.toString();
+            } else {
+                currentInput = result;
+            }
+            expressionDisplay.textContent = `${formatNumber(previousInput)} ${getOperatorSymbol(operator)} ${formatNumber(current)} =`;
+            previousInput = '';
+            operator = null;
+            shouldResetInput = true;
+            resultDisplay.textContent = formatNumber(currentInput);
+        }
+
+        function clearAll() {
+            currentInput = '0';
+            previousInput = '';
+            operator = null;
+            shouldResetInput = false;
+            updateDisplay();
+        }
+
+        function toggleSign() {
+            if (currentInput !== '0') {
+                currentInput = currentInput.startsWith('-') ? currentInput.slice(1) : '-' + currentInput;
+                updateDisplay();
+            }
+        }
+
+        function percentage() {
+            currentInput = (parseFloat(currentInput) / 100).toString();
+            updateDisplay();
+        }
+
+        // ============ Calculus Functions ============
+        function switchMode(mode) {
+            const tabs = document.querySelectorAll('.mode-tab');
+            const basicMode = document.getElementById('basicMode');
+            const calculusMode = document.getElementById('calculusMode');
+
+            tabs.forEach((tab, index) => {
+                tab.classList.toggle('active', (mode === 'basic' && index === 0) || (mode === 'calculus' && index === 1));
+            });
+
+            basicMode.style.display = mode === 'basic' ? 'block' : 'none';
+            calculusMode.style.display = mode === 'calculus' ? 'block' : 'none';
+        }
+
+        function insertSymbol(symbol) {
+            const input = document.getElementById('formulaInput');
+            const start = input.selectionStart;
+            const end = input.selectionEnd;
+            const text = input.value;
+            input.value = text.substring(0, start) + symbol + text.substring(end);
+            input.focus();
+            input.setSelectionRange(start + symbol.length, start + symbol.length);
+        }
+
+        function setExample(formula) {
+            document.getElementById('formulaInput').value = formula;
+            document.getElementById('calculusResult').textContent = '-';
+            document.getElementById('errorMessage').textContent = '';
+        }
+
+        // Symbolic differentiation
+        function differentiate() {
+            const formula = document.getElementById('formulaInput').value.trim();
+            const resultEl = document.getElementById('calculusResult');
+            const labelEl = document.getElementById('resultLabel');
+            const errorEl = document.getElementById('errorMessage');
+
+            errorEl.textContent = '';
+
+            if (!formula) {
+                errorEl.textContent = '数式を入力してください';
+                return;
+            }
+
+            try {
+                const result = symbolicDerivative(formula);
+                labelEl.textContent = `d/dx [${formula}] =`;
+                resultEl.textContent = simplifyExpression(result);
+            } catch (e) {
+                errorEl.textContent = 'エラー: ' + e.message;
+                resultEl.textContent = '-';
+            }
+        }
+
+        // Symbolic integration
+        function integrate() {
+            const formula = document.getElementById('formulaInput').value.trim();
+            const resultEl = document.getElementById('calculusResult');
+            const labelEl = document.getElementById('resultLabel');
+            const errorEl = document.getElementById('errorMessage');
+
+            errorEl.textContent = '';
+
+            if (!formula) {
+                errorEl.textContent = '数式を入力してください';
+                return;
+            }
+
+            try {
+                const result = symbolicIntegral(formula);
+                labelEl.textContent = `∫ [${formula}] dx =`;
+                resultEl.textContent = simplifyExpression(result) + ' + C';
+            } catch (e) {
+                errorEl.textContent = 'エラー: ' + e.message;
+                resultEl.textContent = '-';
+            }
+        }
+
+        // Parse and compute symbolic derivative
+        function symbolicDerivative(expr) {
+            expr = expr.replace(/\s+/g, '');
+
+            // Handle addition/subtraction at top level
+            const terms = splitByAddSub(expr);
+            if (terms.length > 1) {
+                return terms.map(t => {
+                    const sign = t.sign === '-' ? '-' : '';
+                    const deriv = symbolicDerivative(t.term);
+                    if (deriv === '0') return null;
+                    return sign + deriv;
+                }).filter(t => t !== null && t !== '0' && t !== '-0').join(' + ').replace(/\+ -/g, '- ') || '0';
+            }
+
+            // Constant
+            if (!expr.includes('x')) return '0';
+
+            // Just x
+            if (expr === 'x') return '1';
+
+            // e^x
+            if (expr === 'e^x') return 'e^x';
+
+            // e^(f(x)) - chain rule
+            if (expr.startsWith('e^(') && expr.endsWith(')')) {
+                const inner = expr.slice(3, -1);
+                const innerDeriv = symbolicDerivative(inner);
+                if (innerDeriv === '1') return expr;
+                return `${innerDeriv} * ${expr}`;
+            }
+
+            // sin(x)
+            if (expr === 'sin(x)') return 'cos(x)';
+            if (expr.startsWith('sin(') && expr.endsWith(')')) {
+                const inner = expr.slice(4, -1);
+                const innerDeriv = symbolicDerivative(inner);
+                if (innerDeriv === '1') return `cos(${inner})`;
+                return `${innerDeriv} * cos(${inner})`;
+            }
+
+            // cos(x)
+            if (expr === 'cos(x)') return '-sin(x)';
+            if (expr.startsWith('cos(') && expr.endsWith(')')) {
+                const inner = expr.slice(4, -1);
+                const innerDeriv = symbolicDerivative(inner);
+                if (innerDeriv === '1') return `-sin(${inner})`;
+                return `-${innerDeriv} * sin(${inner})`;
+            }
+
+            // ln(x)
+            if (expr === 'ln(x)') return '1/x';
+            if (expr.startsWith('ln(') && expr.endsWith(')')) {
+                const inner = expr.slice(3, -1);
+                const innerDeriv = symbolicDerivative(inner);
+                if (innerDeriv === '1') return `1/${inner}`;
+                return `${innerDeriv}/(${inner})`;
+            }
+
+            // x^n (power rule)
+            const powerMatch = expr.match(/^x\^(-?\d+\.?\d*)$/);
+            if (powerMatch) {
+                const n = parseFloat(powerMatch[1]);
+                if (n === 1) return '1';
+                if (n === 2) return '2*x';
+                return `${n}*x^${n - 1}`;
+            }
+
+            // c*x^n
+            const coeffPowerMatch = expr.match(/^(-?\d+\.?\d*)\*x\^(-?\d+\.?\d*)$/);
+            if (coeffPowerMatch) {
+                const c = parseFloat(coeffPowerMatch[1]);
+                const n = parseFloat(coeffPowerMatch[2]);
+                const newCoeff = c * n;
+                const newPower = n - 1;
+                if (newPower === 0) return `${newCoeff}`;
+                if (newPower === 1) return `${newCoeff}*x`;
+                return `${newCoeff}*x^${newPower}`;
+            }
+
+            // c*x
+            const linearMatch = expr.match(/^(-?\d+\.?\d*)\*x$/);
+            if (linearMatch) {
+                return linearMatch[1];
+            }
+
+            // 1/x = x^(-1)
+            if (expr === '1/x') return '-1/x^2';
+
+            // Product rule: f*g
+            const mulParts = splitByMul(expr);
+            if (mulParts.length === 2) {
+                const f = mulParts[0];
+                const g = mulParts[1];
+                const df = symbolicDerivative(f);
+                const dg = symbolicDerivative(g);
+
+                let result = '';
+                if (df !== '0') {
+                    result = df === '1' ? g : `${df} * ${g}`;
+                }
+                if (dg !== '0') {
+                    const term2 = dg === '1' ? f : `${f} * ${dg}`;
+                    result = result ? `${result} + ${term2}` : term2;
+                }
+                return result || '0';
+            }
+
+            throw new Error(`この数式は対応していません: ${expr}`);
+        }
+
+        // Parse and compute symbolic integral
+        function symbolicIntegral(expr) {
+            expr = expr.replace(/\s+/g, '');
+
+            // Handle addition/subtraction at top level
+            const terms = splitByAddSub(expr);
+            if (terms.length > 1) {
+                return terms.map(t => {
+                    const sign = t.sign === '-' ? '-' : '';
+                    return sign + symbolicIntegral(t.term);
+                }).join(' + ').replace(/\+ -/g, '- ');
+            }
+
+            // Constant
+            if (!expr.includes('x')) {
+                const c = parseFloat(expr);
+                if (!isNaN(c)) return `${c}*x`;
+                throw new Error(`定数の解析に失敗: ${expr}`);
+            }
+
+            // Just x
+            if (expr === 'x') return 'x^2/2';
+
+            // e^x
+            if (expr === 'e^x') return 'e^x';
+
+            // sin(x)
+            if (expr === 'sin(x)') return '-cos(x)';
+
+            // cos(x)
+            if (expr === 'cos(x)') return 'sin(x)';
+
+            // 1/x
+            if (expr === '1/x') return 'ln|x|';
+
+            // x^n
+            const powerMatch = expr.match(/^x\^(-?\d+\.?\d*)$/);
+            if (powerMatch) {
+                const n = parseFloat(powerMatch[1]);
+                if (n === -1) return 'ln|x|';
+                const newPower = n + 1;
+                return `x^${newPower}/${newPower}`;
+            }
+
+            // c*x^n
+            const coeffPowerMatch = expr.match(/^(-?\d+\.?\d*)\*x\^(-?\d+\.?\d*)$/);
+            if (coeffPowerMatch) {
+                const c = parseFloat(coeffPowerMatch[1]);
+                const n = parseFloat(coeffPowerMatch[2]);
+                if (n === -1) return `${c}*ln|x|`;
+                const newPower = n + 1;
+                const newCoeff = c / newPower;
+                return `${newCoeff}*x^${newPower}`;
+            }
+
+            // c*x
+            const linearMatch = expr.match(/^(-?\d+\.?\d*)\*x$/);
+            if (linearMatch) {
+                const c = parseFloat(linearMatch[1]);
+                return `${c / 2}*x^2`;
+            }
+
+            throw new Error(`この数式の積分には対応していません: ${expr}`);
+        }
+
+        // Helper: Split expression by + and - at top level
+        function splitByAddSub(expr) {
+            const terms = [];
+            let depth = 0;
+            let current = '';
+            let currentSign = '+';
+
+            for (let i = 0; i < expr.length; i++) {
+                const char = expr[i];
+                if (char === '(' || char === '[') depth++;
+                else if (char === ')' || char === ']') depth--;
+
+                if (depth === 0 && (char === '+' || char === '-') && i > 0) {
+                    if (current.trim()) {
+                        terms.push({ term: current.trim(), sign: currentSign });
+                    }
+                    current = '';
+                    currentSign = char;
+                } else {
+                    current += char;
+                }
+            }
+            if (current.trim()) {
+                terms.push({ term: current.trim(), sign: currentSign });
+            }
+            return terms;
+        }
+
+        // Helper: Split expression by * at top level
+        function splitByMul(expr) {
+            const parts = [];
+            let depth = 0;
+            let current = '';
+
+            for (let i = 0; i < expr.length; i++) {
+                const char = expr[i];
+                if (char === '(' || char === '[') depth++;
+                else if (char === ')' || char === ']') depth--;
+
+                if (depth === 0 && char === '*') {
+                    if (current.trim()) {
+                        parts.push(current.trim());
+                    }
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            if (current.trim()) {
+                parts.push(current.trim());
+            }
+            return parts;
+        }
+
+        // Simplify expression for display
+        function simplifyExpression(expr) {
+            return expr
+                .replace(/\*1(?![0-9])/g, '')
+                .replace(/1\*/g, '')
+                .replace(/\^1(?![0-9])/g, '')
+                .replace(/\+ -/g, '- ')
+                .replace(/--/g, '')
+                .replace(/\+-/g, '- ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        // Keyboard support for basic calculator
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('basicMode').style.display !== 'none') {
+                if (e.key >= '0' && e.key <= '9') appendNumber(e.key);
+                else if (e.key === '.') appendDecimal();
+                else if (e.key === '+') appendOperator('+');
+                else if (e.key === '-') appendOperator('-');
+                else if (e.key === '*') appendOperator('*');
+                else if (e.key === '/') { e.preventDefault(); appendOperator('/'); }
+                else if (e.key === 'Enter' || e.key === '=') calculate();
+                else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') clearAll();
+                else if (e.key === 'Backspace') {
+                    currentInput = currentInput.length > 1 ? currentInput.slice(0, -1) : '0';
+                    updateDisplay();
+                }
+            }
+        });
+
+        updateDisplay();
+    </script>
+</body>
+
+</html>
